@@ -10,7 +10,9 @@ namespace ShelterManagement.App.Models
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public List<string> AvailableDays { get; set; } = new();
+		public string Email { get; set; } = string.Empty;
+		public string Phone { get; set; } = string.Empty;
+		public List<Availability> Availabilities { get; set; } = new();
         public List<string> Skills { get; set; } = new();
     }
 }

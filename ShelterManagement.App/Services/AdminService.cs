@@ -331,7 +331,7 @@ namespace ShelterManagement.App.Services
                 int count = 0;
                 foreach (var task in _data.Tasks)
                 {
-                    if (task.AssignedVolunteerIds.Contains(volunteer.Id))
+					if (task.Completed && task.AttendedVolunteerIds.Contains(volunteer.Id))
                     {
                         count++;
                     }

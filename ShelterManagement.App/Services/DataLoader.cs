@@ -40,6 +40,7 @@ public class DataLoader
         ValidateForeignKeys(data);
         ValidateKennelIntegrity(data);
         ValidateApplications(data);
+        ValidateVolunteers(data);
 
         return data;
     }
@@ -162,6 +163,83 @@ public class DataLoader
         {
             var firstDup = duplicateApplications.First().Key;
             throw new InvalidOperationException($"Érvénytelen jelentkezés! A(z) {firstDup.AdopterId} azonosítójú jelentkező többször is jelentkezett a(z) {firstDup.AnimalId} azonosítójú állatra!");
+        }
+    }
+
+    private static void ValidateVolunteers(ShelterData data)
+    {
+        //állat, önkéntes, task id listázása 
+        List<int> animalIds = new List<int>();
+        foreach (var animal in data.Animals)
+        {
+            animalIds.Add(animal.Id);
+        }
+
+        List<int> volunteerIds = new List<int>();
+        foreach (var volunteer in data.Volunteers)
+        {
+            volunteerIds.Add(volunteer.Id);
+        }
+
+        List<int> taskIds = new List<int>();
+        foreach (var task in data.Tasks)
+        {
+            taskIds.Add(task.Id);
+            //feladat hivatkozás ellenőrzés
+            if (task.AnimalId.HasValue && !animalIds.Contains(task.AnimalId.Value))
+            {
+                throw new InvalidOperationException($"A(z) {task.Id} azonosítójú feladat nem létező állatra hivatkozik ({task.AnimalId})!");
+            }
+
+            foreach (int id in task.AssignedVolunteerIds)
+            {
+                if (!volunteerIds.Contains(id))
+                {
+                    throw new InvalidOperationException($"A(z) {task.Id} azonosítójú feladat nem létező önkéntesre hivatkozik ({id})!");
+                }
+            }
+
+            if (task.AssignedVolunteerIds.Count > task.RequiredVolunteers)
+            {
+                throw new InvalidOperationException($"A(z) {task.Id} azonosítójú feladathoz több önkéntes van kiosztva ({task.AssignedVolunteerIds.Count}), mint amennyi szükséges ({task.RequiredVolunteers})!");
+            }
+        }
+
+        //önkéntesek feladatai
+        foreach (var volunteer in data.Volunteers)
+        {
+            List<VolunteerTask> assignedTasks = new List<VolunteerTask>();
+            foreach (var task in data.Tasks)
+            {
+                if (task.AssignedVolunteerIds.Contains(volunteer.Id))
+                {
+                    assignedTasks.Add(task);
+                }
+            }
+            //fedés ellenőrzés
+            for (int i = 0; i < assignedTasks.Count; i++)
+            {
+                for (int j = i + 1; j < assignedTasks.Count; j++)
+                {
+                    if (VolunteerService.TasksOverlap(assignedTasks[i], assignedTasks[j]))
+                    {
+                        throw new InvalidOperationException($"A(z) {volunteer.Id} azonosítójú önkéntesnek időben átfedő feladatai vannak ({assignedTasks[i].Id}. és {assignedTasks[j].Id}.)!");
+                    }
+                }
+            }
+        }
+        //jelentkezés feladatra
+        foreach (var app in data.VolunteerApplications)
+        {   
+            //létezések ellenőrzése
+            if (!volunteerIds.Contains(app.VolunteerId))
+            {
+                throw new InvalidOperationException($"A(z) {app.Id} önkéntes jelentkezés nem létező önkéntesre hivatkozik ({app.VolunteerId})!");
+            }
+            if (!taskIds.Contains(app.TaskId))
+            {
+                throw new InvalidOperationException($"A(z) {app.Id} önkéntes jelentkezés nem létező feladatra hivatkozik ({app.TaskId})!");
+            }
         }
     }
 }
