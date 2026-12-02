@@ -142,7 +142,7 @@ public class VolunteerServiceTests
     public void AddAvailability_InvalidStartEnd()
     {
         VolunteerService service = CreateService(CreateData());
-        AException? ex = TryCall(service, "Add", 1, "kedd", "12:00", "10:00");
+        Exception? ex = TryCall(service, "Add", 1, "kedd", "12:00", "10:00");
         Assert.IsType<ArgumentException>(ex);
     }
 
