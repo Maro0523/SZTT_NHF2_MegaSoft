@@ -146,11 +146,30 @@ class Program
     private static void RunVolunteerMenu()
     {
         Console.Clear();
-        Console.WriteLine("--- ÖNKÉNTES FELÜLET ---"); //Ez a 4. tag modulja
-        Console.WriteLine("1. Elérhető feladatok");
-        Console.WriteLine("2. Jelentkezés feladatra");
-        Console.WriteLine("0. Vissza a főmenübe");
-        Pause();
+	    Console.WriteLine("--- ÖNKÉNTES VÁLASZTÁSA ---"); //Ez a 4. tag modulja
+		foreach (var v in _data.Volunteers)
+		{
+			Console.WriteLine($"[{v.Id}] {v.Name}");
+		}
+        Console.Write("\nVálaszd ki az azonosítódat (vagy 0 a visszalépéshez): ");
+        string input = VolunteerDisplay.ReadText();
+        int id = 0;
+        bool isNumber = int.TryParse(input, out id);
+        if (isNumber && id != 0)
+        {
+            VolunteerService volunteerService = new VolunteerService(_data);
+            Volunteer? volunteer = volunteerService.FindVolunteerById(id);
+
+            if (volunteer != null)
+            {
+                VolunteerMenu volunteerMenu = new VolunteerMenu(_data, volunteer);
+                volunteerMenu.Run();
+            }
+            else
+            {
+                ShowError("Nincs ilyen azonosítójú önkéntes!");
+            }
+        }
     }
 
     private static void ShowError(string msg)

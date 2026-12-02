@@ -17,5 +17,6 @@ namespace ShelterManagement.App.Models
         public List<Application> Applications { get; set; } = new();
         public List<Volunteer> Volunteers { get; set; } = new();
         public List<VolunteerTask> Tasks { get; set; } = new();
+		public List<VolunteerApplication> VolunteerApplications { get; set; } = new();
     }
 }

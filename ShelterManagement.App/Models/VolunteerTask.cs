@@ -15,5 +15,7 @@ namespace ShelterManagement.App.Models
         public int? AnimalId { get; set; }
         public int RequiredVolunteers { get; set; }
         public List<int> AssignedVolunteerIds { get; set; } = new();
+		public List<int> AttendedVolunteerIds { get; set; } = new();
+		public bool Completed { get; set; }
     }
 }

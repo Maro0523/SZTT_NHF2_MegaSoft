@@ -7,12 +7,14 @@ namespace ShelterManagement.App.UI
 {
     public class CaretakerMenu
     {
+		private readonly ShelterData _data;
         private readonly Caretaker _currentCaretaker;
         private readonly AnimalService _animalService;
         private readonly AdoptionService _adoptionService;
 
         public CaretakerMenu(ShelterData data, Caretaker caretaker)
         {
+			_data = data;
             _currentCaretaker = caretaker;
             _animalService = new AnimalService(data);
             _adoptionService = new AdoptionService(data);
@@ -30,6 +32,7 @@ namespace ShelterManagement.App.UI
                 Console.WriteLine("4. Egészségügyi bejegyzések megtekintése és új rögzítése");
                 Console.WriteLine("5. Örökbefogadási jelentkezések elbírálása");
                 Console.WriteLine("6. Próbaidő lezárása");
+				Console.WriteLine("7. Önkéntes feladatok meghirdetése és kezelése");
                 Console.WriteLine("0. Vissza a főmenübe");
                 Console.Write("\nVálassz menüpontot: ");
 
@@ -54,6 +57,9 @@ namespace ShelterManagement.App.UI
                     case "6":
                         FinishTrialMenu();
                         break;
+					case "7":
+						new CaretakerVolunteerMenu(_data).Run();
+						break;
                     case "0":
                         return;
                     default:
