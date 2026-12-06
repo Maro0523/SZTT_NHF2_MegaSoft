@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.Reflection.Metadata;
 using System.Text.Json;
+using System.Xml.Linq;
 using ShelterManagement.App.Models;
 using ShelterManagement.App.Services;
 
@@ -10,9 +12,6 @@ public class VolunteerLoadTests
 {
     private const int VolunteerCount = 2000;
     private const int TaskCount = 5000;
-
-    private const string TestFileName="terheles";
-
     [Fact]
     public void LoadLargeData()
     {
@@ -44,7 +43,8 @@ public class VolunteerLoadTests
             big.Tasks.Add(t);
         }
 
-        string path = VolunteerServiceTests.WriteJson(big, TestFileName);
+        string path = Path.Combine(Path.GetTempPath(), $"shelter_test_{"terheles"}.json");
+        File.WriteAllText(path, JsonSerializer.Serialize(big));
 
         ShelterData loaded = DataLoader.LoadAndValidate(path);
         List<VolunteerActivity> top = new AdminService(loaded).GetMostActiveVolunteers();

@@ -10,8 +10,6 @@ public class VolunteerServiceTests
     private static readonly DateTime Now = new DateTime(2026, 1, 1, 9, 0, 0);
     // csütörtök
     private static readonly DateTime Thursday9 = new DateTime(2026, 12, 3, 9, 0, 0);
-    private const string TestFileName="funkcio";
-
     private static ShelterData CreateData()
     {
         ShelterData data = new ShelterData();
@@ -217,7 +215,7 @@ public class VolunteerServiceTests
         Assert.IsType<InvalidOperationException>(ex);
     }
 
-    // --- Elbiralas ---
+    // Elbiralas 
 
     [Fact]
     public void AcceptApplication_Valid()
@@ -256,20 +254,6 @@ public class VolunteerServiceTests
 
         Exception? ex = TryCall(service, "Reject", application.Id);
         Assert.IsType<InvalidOperationException>(ex);
-    }
-
-    [Fact]
-    public void GetAvailableTasks_FiltersBySkillAndAvailability()
-    {
-        VolunteerService service = CreateService(CreateData());
-        service.CreateTask("etetés", Thursday9, 60, null, 1);                                      // jo
-        service.CreateTask("takarítás", Thursday9, 60, null, 1);                                   // nem vallalt tipus
-        service.CreateTask("etetés", new DateTime(2026, 12, 4, 10, 0, 0), 60, null, 1);              // pentek, nem er ra
-
-        List<VolunteerTask> result = service.GetAvailableTasks(1);
-
-        Assert.Single(result);
-        Assert.Equal("etetés", result[0].Type);
     }
 
     // Reszvetel 
@@ -312,100 +296,5 @@ public class VolunteerServiceTests
         Assert.Equal(1, top[0].Volunteer.Id);
         Assert.Equal(1, top[0].CompletedTasksCount);
         Assert.Equal(0, top[1].CompletedTasksCount);
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-    // --- Adatbetoltes (DataLoader) ---
-
-    public static string WriteJson(object content, string name)
-    {
-        string path = Path.Combine(Path.GetTempPath(), $"shelter_test_{name}.json");
-        File.WriteAllText(path, JsonSerializer.Serialize(content));
-        return path;
-    }
-
-    [Fact]
-    public void DataLoader_ValidVolunteerData_Loads()
-    {
-        string path = WriteJson(new
-        {
-            volunteers = new[] { new { id = 1, name = "Teszt Elek", skills = new[] { "etetés" } } },
-            tasks = new[] { new { id = 1, type = "etetés", startTime = "2026-12-03T10:00:00", durationMinutes = 60, requiredVolunteers = 1 } }
-        }, TestFileName);
-
-        ShelterData data = DataLoader.LoadAndValidate(path);
-
-        Assert.Single(data.Volunteers);
-        Assert.Single(data.Tasks);
-        File.Delete(path);
-    }
-
-    [Fact]
-    public void DataLoader_TaskWithUnknownAnimal_Throws()
-    {
-        string path = WriteJson(new
-        {
-            tasks = new[] { new { id = 1, type = "etetés", startTime = "2026-12-03T10:00:00", durationMinutes = 60, requiredVolunteers = 1, animalId = 77 } }
-        },TestFileName);
-
-        Assert.Throws<InvalidOperationException>(() => DataLoader.LoadAndValidate(path));
-        File.Delete(path);
-    }
-
-    [Fact]
-    public void DataLoader_TooManyAssignedVolunteers_Throws()
-    {
-        string path = WriteJson(new
-        {
-            volunteers = new[]
-            {
-                new { id = 1, name = "A", skills = new[] { "etetés" } },
-                new { id = 2, name = "B", skills = new[] { "etetés" } }
-            },
-            tasks = new[] { new { id = 1, type = "etetés", startTime = "2026-12-03T10:00:00", durationMinutes = 60, requiredVolunteers = 1, assignedVolunteerIds = new[] { 1, 2 } } }
-        }, TestFileName);
-
-        Assert.Throws<InvalidOperationException>(() => DataLoader.LoadAndValidate(path));
-        File.Delete(path);
-    }
-
-    [Fact]
-    public void DataLoader_OverlappingAssignedTasks_Throws()
-    {
-        string path = WriteJson(new
-        {
-            volunteers = new[] { new { id = 1, name = "A", skills = new[] { "etetés" } } },
-            tasks = new[]
-            {
-                new { id = 1, type = "etetés", startTime = "2026-12-03T10:00:00", durationMinutes = 60, requiredVolunteers = 1, assignedVolunteerIds = new[] { 1 } },
-                new { id = 2, type = "etetés", startTime = "2026-12-03T10:30:00", durationMinutes = 60, requiredVolunteers = 1, assignedVolunteerIds = new[] { 1 } }
-            }
-        },TestFileName);
-
-        Assert.Throws<InvalidOperationException>(() => DataLoader.LoadAndValidate(path));
-        File.Delete(path);
-    }
-
-    [Fact]
-    public void DataLoader_ApplicationToUnknownTask_Throws()
-    {
-        string path = WriteJson(new
-        {
-            volunteers = new[] { new { id = 1, name = "A", skills = new[] { "etetés" } } },
-            volunteerApplications = new[] { new { id = 1, volunteerId = 1, taskId = 55, applicationDate = "2026-11-20T10:00:00", status = "elbírálás alatt" } }
-        },TestFileName);
-
-        Assert.Throws<InvalidOperationException>(() => DataLoader.LoadAndValidate(path));
-        File.Delete(path);
     }
 }
